@@ -1,3 +1,8 @@
-Welcome to the jcommon wiki!
+Welcome to the Jcoomon Wiki!
 
-We have [[Coding Standards]] and [[jcommon]] pages for you to view!
+<u>Directory of Pages</u>
+
+* jcommon - overview of each module and some of the particularly interesting and useful classes
+* Coding Standards - the documented standards we apply and will use for pull requests
+
+Feedback on these wikis and the code is welcome!
