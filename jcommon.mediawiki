@@ -1,4 +1,6 @@
 <b>Work in progress!!! Apologies</b>
+<i>Please do note, there is more coming...this is just the inception of this library in order to allow java code sharing between internal projects and the man open source ones we work on (hive, hdfs, mapreduce, hbase, zookeeper, giraph, and more coming)
+
 This is just a smattering of the java code inside facebook.  Some major projects such as Hive have made it it in the past, largely because they were not intertwined with other components that either were not to be open-sourced, too-hard to abstract out, or if you made it that far, a reference implementation would be a major project.  
 
 A few notable Java projects have been created with the intent to open source:
