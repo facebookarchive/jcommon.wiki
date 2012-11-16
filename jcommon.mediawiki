@@ -47,11 +47,14 @@ putIfAbsent() checks.  It also handles an edge case around keys being removed wh
 * 
 == data ==
 
-Primarily introduces a "Datum" interface which says the Datum object will tell you how to handle it, mostly, but let you abuse it if you want.
+Primarily introduces a "Datum" interface which says the Datum object will tell you how to handle it, mostly, but let you abuse it if you want. The idea is to store the 'natural' type for a type. Take LongDatum. It stores a 'long', so is efficient for fetching for math ops, but is also convertible to a String or float/double if needed.
 
-TOOD: flush out
+Once we open source Puma, you'll see how much better this is than passing around Object or "Object..." and returning Object.  You can ask the Datum about its type (what it is, is it whole-number, etc).  This clears out the classic instanceof checks and leads to more readable code, and potential efficiencies if you see NumberCachingDatum.
+
+More complex abstractions lay in the fact a "Datum" could be a List or a Map. If you coded perl, this model is inspired by it (love it or hate it). It also maps to JSON nicely and we plan to release our code to do JSON serde work here.
 
 == concurrency ==                                                  
+
 ===Summary===
 The crux of this library is to minimize the # of threads created in the JVM.  They are, in fact, costly.  Too many threads at once, or lots of creation/destruction adds overhead.  This is a so-far unique set of classes that start to treat some # of threads (say, the # of core) like cpus and allows sharing of those.  However, it's implemented with the java ExecutorService framework, so anything that works with that can use these "virtual executors" and "virtual threads".  This was one of the huge wins for Calligraphus over scribe and why it was more efficient in that it pooled threads more efficiently.
 
@@ -61,33 +64,31 @@ Lots of useful classes around Executors.  They allow you to use a single cached 
 ** does time-slice sharing in the case you have fewer total allowed threads in a base pool, but sum of layers on top add up to more.  Example, 12 cpu threads in a cpu pool (which is a front on top of a cached thread pool with a limit).  If you then have two executors on top of <i>this</i> one, that each say, ask for 10, then make sure the 12-max one uses time-sharing.  Depending on your task lengths (usually prefer short--manage long-running cron-like tasks differently), a slice of even 1s is fine.  If you want finer granularity, ty 100-500ms and vary.  We use in puma havily
 * UnstoppableExecutorServiceCore 
 ** several classes use this as the core to simulate an executor.  While the ESF provides just the queue and drainers ("virtual threads"), it needs to be combined with UnstoppableExecutorService to make it useful.  This descriptively named class simply means if you wrap an ExecutorService in it, the shutdown() calls will have the same semantics, but the underlying Executor can't be stopped.  It's useful to wrap an Executor you want to share with a foreign libraries code to avoid premature shutdown.  This class is the core of UnstoppableExecutorService and UnstoppableScheduledExecutorService
-                                                                                                           
+** real use cases: In other systems such as puma, we use one root 'cachedThreadPool' and overlay several UnstoppableExecutorServiceFront instances with some # of max threads each. We use this to enforce resource constraints: the one for cpus has a reasonable value, one for IO against resources such as MySQL or HBase has one, ones for executing API queries, and so on.  You get thread-caching with a small penalty in the queue; but this is the same as a regular executorService, but you get the thread re-use.                                                                                
 * Same as collections: Many of these were added before we started using Guava, also.  Caution: sometimes we found guava's impl of similar data structures either less memory efficient or slower.  Prefer Guava to writing your own, but when it comes to existing ones here, compare perf/memory and choose the right one.
-* update (2012-06-01): Vanilla Java (aka Huge Collections) doesn't solve the memory efficiency issue, but does propose interesting ideas of memory mapping the data, and letting you define your data structure as an interface
+* update (2012-06-01): Vanilla Java (aka Huge Collections) doesn't solve the memory efficiency issue, but does propose interesting ideas of memory mapping the data, and letting you define your data structure as an interface. We still plan to implement structs on native memory in Java 7, before mechanisms in Java 8 will effectively allow them.
 
 == config ==
 
-Our libraries for parsing and managing JSON config files.  Mostly convenience, not aware of anything off the top of my head that does this, but I'm sure every company has their own if they use JSON 
+Our libraries for parsing and managing JSON config files.  Mostly convenience, not aware of anything off the top of my head that does this, but I'm sure every company has their own if they use JSON. Uses some reflection to allow user-defined "beans", but the jackson parsing libraries are far more advanced and should probably be preferred.  Our ConfigProvider and ConfigAccessor have just been nice adapters over whatever JSON parser used.
 
 == lifecycle ==
 
-Only one class really here but it's critical in java apps—a clean shutdown means every thread gracefully terminates.  This is a class now handling that by allowing an extensible number of "stages" to be registered and objects indicate the stage they want to be shutdown in.  Example that drove this:  flushing of data from memory had to happen before closing streams to HDFS (may sound simple, but there's a global close that is done at the end to close a FileSystem, not a file).  Puma has benefitted from it as well by making sure anything that uses executors happens before we shut them down
+Only one class really here but it's critical in java apps—a clean shutdown means every thread gracefully terminates.  This is a class now handling that by allowing an extensible number of "stages" to be registered and objects indicate the stage they want to be shutdown in.  Example that drove this:  flushing of data from memory had to happen before closing streams to HDFS (may sound simple, but there's a global close that is done at the end to close a FileSystem, not a file).  Puma has benefitted from it as well by making sure anything that uses executors happens before we shut them down. Calligraphus could make sure a router server sharing a jvm with a writer shutdown first.
 
 == logging ==
                      
-Facades over log4j that improve performance and add convenience as it defers expensive sprintf() format strings.  It also includes a novel (I haven't seen yet) "time sampling logger" which solves the problem of log spew by saying "log at most 1 line per 30 sedonds".  
+Facades over log4j that improve performance and add convenience as it defers expensive sprintf() format strings.  It does allow the old style so as not to get unintended log statements (think about the varargs form matching the old "log.info(msg, exception)").  It also includes a novel (I haven't seen yet) "time sampling logger" which solves the problem of log spew by saying "log at most 1 line per 30 seconds".  
  
-
 == memory ==
 
-This is sparse, bootstrapping of doing native memory manipulation such as slab allocators to do "structs" and avoid 1. java GC 2. java object memory overhead.  Only has a way to get the Unsafe class.  Danger!
+This is sparse, bootstrapping of doing native memory manipulation such as slab allocators to do "structs" and avoid 1. java GC 2. java object memory overhead.  Only has a way to get the Unsafe class.  Danger! but efficiency. Anecdotal: using Unsafe.putLong() vs a DirectByteBuffer.putLong(), the former is an order of magnitude faster in the cases we've measured.  The latter does more checking that results in more than the single store instruction a putLong maps to on a 64-bit system.
 
 == stats ==
                                  
+Originally written for the scribe replacement, Calliigraphus, as there were no Java stats counters in existence at Facebook in August of 2010. This started with the rates/sum being added by srash from DataFreeway, then Charles Thayer from ODS added Gauge, and I believe Eric Huang added Min/Max and he or someone else put those three together into the useful "spread" counter.
 
-Originally written for the scribe replacement, Calliigraphus, as there were no Java stats counters in existence. This started with the rates/sum being added by srash from DataFreeway, then Charles Thayer from ODS added Gauge, and I believe Eric Huang added Min/Max and he or someone else put those three together into the useful "spread" counter.
-
-Other utils are present, and bootcampers are adding histogram, percentile, and topk
+Other utils are present, and we've recently added histogram and percentile. Variations on a bounded topk exist. We have a topk approximation that we've yet to pull in.
 
 The stats here are pretty standard: count, rate, min/max, average, percentile/histograms, variations of streaming top-k or max-k.  However, we do many (esp histogram/percentile) in a VERY efficient way to allow 2M+ calls per second and works with a unique data structure that gives you arbitrary percentile/histograms (you don’t' have to pre-specify).  Simpler stats like count/rate/sum/min/max/average are 80M+/second.
 
@@ -102,13 +103,14 @@ This is a catch–all for other classes.  Includes a useful TimeInterval type th
 
 == zookeeper ==
 
-=== interfacees! ===
+=== interfaces! ===
 
 <u>testing....</u>
 This has some well-known classes everyone has hard of such as a leader election. However, due to a lack of using interfaces in the zookeeper code base, nor easy to extend code (violations of the open-closed principle; and mockito would have been a pain), we basically put a facade interface over Zookeeper.  We wanted all of our code testable at the unit level, as well as component and end-to-end/integration.  
 
 <u>testable code leads to other good stuff</u>
-This has a nice side-effect of "RecoveryingZoookeeper" being a popular class used in FB's HBaase. It takes the idea that if you send an idempotent command to zookeeper and want it to keep trying until it succeeds, this will do so.  There are boundary/edge cases for non-idempotent ops: those that involve sequences.  Here, we took the same apporach unix took to deadlock at the OS level: ostrich (nothing, I see nothing).
+This has a nice side-effect of "RecoverableZoookeeper" being a popular class used in FB's HBaase. It takes the idea that if you send an idempotent command to zookeeper and want it to keep trying until it succeeds, this will do so.  There are boundary/edge cases for non-idempotent ops: those that involve sequences.  Here, we took the same apporach unix took to deadlock at the OS level: ostrich (nothing, I see nothing).  
+Basically, your operation is idempotent only to the point that you will eventually create a sequence node (in the ephemeral; the non-ephemeral sequence, we push back up to the application as it's not known if it was created)
 
 === ZkApplication === 
 
@@ -191,6 +193,4 @@ Features:
 
 = Continuous Builds =
 
-including test coverage reports
-
-TODO:
+including test coverage reports: PENDING
