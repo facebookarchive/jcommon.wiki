@@ -9,7 +9,7 @@ A few notable Java projects have been created with the intent to open source:
 * pTail
 * Puma
 
-This repository is now a place where Facebook engineers can put common code that can be used internally as well in projects such as above. Similarly, internal "common" libraries would have to have their code "cut-and-pasted" to open source projects that Facebook contributes back to such as MapReduce, HDFS, HBase, Zookeeper, and Thrift to name a new.  This is the first of potentially a few libraries (or it may remain one with many modules) that Facebook's java projects can place the wicked cool code we write, share it amongst ourselves on our private and open source projects, and let other people use and contribute back.
+This repository is now a place where Facebook engineers can put common code that can be used internally as well in projects such as above. Similarly, internal "common" libraries would have to have their code "cut-and-pasted" to open source projects that Facebook contributes back to such as MapReduce, HDFS, HBase, Zookeeper, and Thrift to name a few.  This is the first of potentially a few libraries (or it may remain one with many modules) that Facebook's java projects can place the wicked cool code we write, share it amongst ourselves on our private and open source projects, and let other people use and contribute back.
 
 = Location =
 
@@ -22,9 +22,11 @@ https://github.com/facebook/jcommon
 PENDING: wiki will come up with guidelines
 see the [[Java/jcommon/Development| jcommon development page]] for info on checking out and committing.
 
+You can see the coding standards page for now
+
 = What's here? =
 
-Bear with us, some of you will see some components and point out it exists in Guava, or your own library you open sourced.  We actively look for code out there to solve the current problem, so we can get to the next one, usually bigger. That said, much of this was written when Guava was till on r04, and many bugs in compute map as well as some performance issues kept us away.  In other cases, we probably just didn't know about your library. 
+Bear with us, some of you will see some components and point out it exists in Guava, or your own library you open sourced.  We actively look for code out there to solve the current problem, so we could get to the next one, usually bigger. That said, much of this was written when Guava was till on r04, and many bugs in compute map as well as some performance issues kept us away.  In other cases, we probably just didn't know about your library. 
 
 == collections foundation ==
 
