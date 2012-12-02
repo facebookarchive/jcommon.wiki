@@ -4,5 +4,6 @@ Welcome to the Jcommon Wiki!
 
 * [[jcommon]] - overview of each module and some of the particularly interesting and useful classes
 * [[Coding Standards]] - the documented standards we apply and will use for pull requests
+* [[Commit and Release]] - how to get a commit into jcommon, and how to perform releases including push to central
 
 Feedback on these wikis and the code is welcome!
