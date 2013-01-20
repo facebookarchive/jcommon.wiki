@@ -1,6 +1,6 @@
 TODO: formatting cleanup and review
-
 =Philosophy=
+
 Why have coding guidelines?  Why not let each developer use their own style and patterns at will?  In our experience, there are a few good reasons:
 
 # reading code becomes easier. You can actually discern patterns visually without having to read each token.  This greatly speeds up reading each others' code
@@ -14,6 +14,17 @@ Our standards should free us to think in higher abstractions, and come up with n
 All standards are always open to discussion amongst contributors to the java developers group, and these are subject to change (though hopefully not drastically and frequently, else, we'll not have consistent code)
 
 =Recommended Reading=
+
+== Warmup ==
+New to Java?  Have 10 years of C++ experience and figure that'll make you a Java Guru?  Start with the basics. Java is not just interpreted C++-like code. You end up being a top-tier Java programmer both in terms of readable code and code that performs well, but understanding how to help the JVM trigger all it's  advanced runtime optimizations (JIT, etc)
+
+* [[http://www.amazon.com/The-Java%C2%BF-Programming-Language-Edition/dp/0321349806 The Java Programming Language, 4th edition]]
+** available now
+** covers up to java 5 only
+*** augment with the Effective Java book, 2nd edition which goes up to JDK 1.6.
+*** few changes from JDK 1.5 -> 1.6, most will be 1.6 -> 1.7 in the language.
+* [[http://www.amazon.com/Java-Programming-Language-Edition-Series/dp/0132761688 The Java Programming Language, <b>5th edition</b>
+** should cover through JLS 1.7, coming in April sometime
 
 == Style and Patterns ==
 * [http://www.amazon.com/Effective-Java-2nd-Joshua-Bloch/dp/0321356683/ref=pd_sim_b2 Effective Java 2nd Edition] : Get this book.  We have a copy in Data Freeway if you can't afford.  I'm sure your manager will expense it.  <b>We follow virtually every guideline he has here on coding format, style, and guidelines.</b> It covers good dos and don'ts of patterns and style for maintainability as well as our good friend performance.
@@ -32,19 +43,36 @@ In a nutshell, to summarize 100s of pages, use task-based parallelism, limit the
 We adhere to Java naming conventions and style.  
 The best reference is within http://www.amazon.com/Java-Programming-Language-4th-Arnold/dp/0321349806
 
+=Settings=
+
+If you use Intellij Idea (why aren't you?), here is a settings file
+
+[[Media:Java--CodingStandards--IntelliJIdea11-settings.jar|settings file]]
+
+You can import only the code-style portion if you don't want the colors, fonts, etc.
+
+alternatively, a more up-to-date file may be in:
+
+<code>
+~srash/settings/idea-settings/current-settings.jar
+</code>
+
+do be careful.  If you've made any changes, export your settings first so you can re-import pieces.
+I've had reports of importing just code style messing with live templates
+
 =Major Java Projects=
 
-jcommon attempts to take the best and a consensus standard from many projects worked on at Facebook:
+Many of our standards may be inferred from our large existing codebase. Not all code follows all conventions to the letter, and you'll find newer ones do more closely (ex: Ptail, DFC, Calligraphus, jcommon, Puma).  Also ones that aren't bound by open source standards that might conflict (as far as I know, the ones for HDFS or HBase do not, but just have been around much longer; I don't know Hive's well enough to comment).  
 
-
-* Calligraphus
-* Ptail
-* Puma
-* Zookeeper
-* HBase
-* HDFS
-* Hive
-* parts of FB Messages
+* Puma : https://phabricator.fb.com/diffusion/PUMA
+* jcommon : https://phabricator.fb.com/diffusion/JC/
+* Calligraphus : https://phabricator.fb.com/diffusion/H/browse/hadoop/branches/titan/datafreeway/calligraphus
+* Data Freeway Common (DFC) : https://phabricator.fb.com/diffusion/H/browse/hadoop/branches/titan/datafreeway/common
+* Ptail: https://phabricator.fb.com/diffusion/H/browse/hadoop/branches/titan/datafreeway/ptail
+* HBase (89): https://phabricator.fb.com/diffusion/H/browse/hadoop/branches/titan/VENDOR.hbase/hbase-trunk/
+* HDFS (titan, 89): https://phabricator.fb.com/diffusion/H/browse/hadoop/branches/titan/VENDOR/hadoop-0.20 
+* HDFS (warehouse): https://phabricator.fb.com/diffusion/H/browse/hadoop/trunk/VENDOR/hadoop-0.20/
+* Hive : https://phabricator.fb.com/diffusion/H/browse/hadoop/trunk/VENDOR.hive/trunk/
 
 =Specifics=
 
