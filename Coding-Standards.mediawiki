@@ -23,7 +23,8 @@ New to Java?  Have 10 years of C++ experience and figure that'll make you a Java
 ** covers up to java 5 only
 *** augment with the Effective Java book, 2nd edition which goes up to JDK 1.6.
 *** few changes from JDK 1.5 -> 1.6, most will be 1.6 -> 1.7 in the language.
-* [[http://www.amazon.com/Java-Programming-Language-Edition-Series/dp/0132761688 The Java Programming Language, <b>5th edition</b>
+
+* [[http://www.amazon.com/Java-Programming-Language-Edition-Series/dp/0132761688 The Java Programming Language, 5th edition]]
 ** should cover through JLS 1.7, coming in April sometime
 
 == Style and Patterns ==
